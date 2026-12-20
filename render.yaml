@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: indian-public-school-siwan
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22

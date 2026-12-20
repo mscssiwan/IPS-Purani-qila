@@ -1,0 +1,6 @@
+{
+  "name": "M.S. Central Public School — CBSE Portal",
+  "description": "Official CBSE-affiliated senior secondary school website and role-based management portal with fee zone tracking, WhatsApp reminders, and dynamic digital student ID cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
