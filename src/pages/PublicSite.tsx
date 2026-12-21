@@ -277,27 +277,33 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
 
   return (
     <div id="home" className="relative min-h-screen text-white overflow-x-clip">
-      {/* FIXED FULL-SCREEN FOUNDER PORTRAIT PARALLAX BACKGROUND */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-no-repeat"
-        style={{
-          backgroundImage: `url(${settings.founderPhotoUrl})`,
-          backgroundPosition: '50% 18%',
-        }}
-        aria-hidden="true"
-      />
-      {/* Deep emerald modern Islamic gradient scrim preserving clear visibility of the founder portrait */}
+      {/* FIXED FULL-SCREEN FOUNDER PORTRAIT BACKGROUND */}
+      <div className="fixed inset-0 z-0 pointer-events-none bg-[#041E17]" aria-hidden="true">
+        <img
+          src={settings.founderPhotoUrl || CAMPUS_ASSETS.founderPortrait}
+          alt=""
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.src.endsWith(CAMPUS_ASSETS.founderPortrait)) {
+              img.src = CAMPUS_ASSETS.founderPortrait;
+            }
+          }}
+          className="w-full h-full object-cover object-[50%_18%] opacity-85"
+          decoding="async"
+        />
+      </div>
+      {/* Balanced deep emerald scrim: readable left text while keeping the founder portrait clearly visible */}
       <div
         className="fixed inset-0 z-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, rgba(4,30,23,0.74) 0%, rgba(6,44,34,0.52) 34%, rgba(4,30,23,0.68) 68%, rgba(4,30,23,0.90) 100%)',
+            'linear-gradient(90deg, rgba(4,30,23,0.72) 0%, rgba(4,30,23,0.38) 52%, rgba(4,30,23,0.52) 100%), linear-gradient(180deg, rgba(4,30,23,0.48) 0%, rgba(6,44,34,0.22) 38%, rgba(4,30,23,0.58) 78%, rgba(4,30,23,0.86) 100%)',
         }}
         aria-hidden="true"
       />
       {/* Subtle static modern Islamic 8-point geometric lattice overlay */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none islamic-pattern-overlay opacity-70"
+        className="fixed inset-0 z-0 pointer-events-none islamic-pattern-overlay opacity-55"
         aria-hidden="true"
       />
       {/* LIVE SCROLL PROGRESS BAR (updated via ref, zero re-renders) */}
