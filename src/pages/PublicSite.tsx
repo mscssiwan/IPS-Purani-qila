@@ -282,9 +282,11 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
         <img
           src={settings.founderPhotoUrl || CAMPUS_ASSETS.founderPortrait}
           alt=""
+          loading="eager"
+          fetchPriority="high"
           onError={(e) => {
             const img = e.currentTarget;
-            if (!img.src.endsWith(CAMPUS_ASSETS.founderPortrait)) {
+            if (img.src !== CAMPUS_ASSETS.founderPortrait) {
               img.src = CAMPUS_ASSETS.founderPortrait;
             }
           }}

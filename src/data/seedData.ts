@@ -13,13 +13,20 @@ import {
   TeacherActivityItem,
 } from '../types';
 
+import founderPortraitImg from '../assets/images/founder_shahabuddin.jpg';
+import campusBuildingImg from '../assets/images/campus_building_1797783985405.jpg';
+import scienceLabImg from '../assets/images/science_lab_1797783985075.jpg';
+import schoolLibraryImg from '../assets/images/school_library_1797783986052.jpg';
+import smartClassroomImg from '../assets/images/smart_classroom_1797783985588.jpg';
+import sportsComplexImg from '../assets/images/sports_complex_1797783984890.jpg';
+
 export const CAMPUS_ASSETS = {
-  founderPortrait: '/assets/aistudio/shahabuddin_5ea8de5c.jpg',
-  campusBuilding: '/src/assets/images/campus_building_1797783985405.jpg',
-  scienceLab: '/src/assets/images/science_lab_1797783985075.jpg',
-  schoolLibrary: '/src/assets/images/school_library_1797783986052.jpg',
-  smartClassroom: '/src/assets/images/smart_classroom_1797783985588.jpg',
-  sportsComplex: '/src/assets/images/sports_complex_1797783984890.jpg',
+  founderPortrait: founderPortraitImg,
+  campusBuilding: campusBuildingImg,
+  scienceLab: scienceLabImg,
+  schoolLibrary: schoolLibraryImg,
+  smartClassroom: smartClassroomImg,
+  sportsComplex: sportsComplexImg,
 };
 
 export const INITIAL_SETTINGS: SchoolSettings = {

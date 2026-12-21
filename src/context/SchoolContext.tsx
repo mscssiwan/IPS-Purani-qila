@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
+  CAMPUS_ASSETS,
   INITIAL_CLASS_NOTICES,
   INITIAL_DISCLOSURE_DOCS,
   INITIAL_EVENTS,
@@ -69,16 +70,37 @@ function getDefaultState(): PersistedState {
   };
 }
 
+function resolveBundledImage(url: string | undefined, fallback: string): string {
+  if (!url) return fallback;
+  if (url.includes('shahabuddin_5ea8de5c.jpg')) return CAMPUS_ASSETS.founderPortrait;
+  if (url.includes('campus_building_1797783985405.jpg')) return CAMPUS_ASSETS.campusBuilding;
+  if (url.includes('science_lab_1797783985075.jpg')) return CAMPUS_ASSETS.scienceLab;
+  if (url.includes('school_library_1797783986052.jpg')) return CAMPUS_ASSETS.schoolLibrary;
+  if (url.includes('smart_classroom_1797783985588.jpg')) return CAMPUS_ASSETS.smartClassroom;
+  if (url.includes('sports_complex_1797783984890.jpg')) return CAMPUS_ASSETS.sportsComplex;
+  return url;
+}
+
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return getDefaultState();
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     const defaults = getDefaultState();
+    const mergedSettings = { ...defaults.settings, ...(parsed.settings || {}) };
+    mergedSettings.founderPhotoUrl = resolveBundledImage(
+      mergedSettings.founderPhotoUrl,
+      CAMPUS_ASSETS.founderPortrait
+    );
+    const mergedGallery = (parsed.gallery || defaults.gallery).map((item) => ({
+      ...item,
+      url: resolveBundledImage(item.url, item.url),
+    }));
     return {
       ...defaults,
       ...parsed,
-      settings: { ...defaults.settings, ...(parsed.settings || {}) },
+      settings: mergedSettings,
+      gallery: mergedGallery,
       onlineClass: { ...defaults.onlineClass, ...(parsed.onlineClass || {}) },
     };
   } catch {
