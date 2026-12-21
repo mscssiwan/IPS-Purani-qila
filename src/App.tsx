@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DemoSwitcher } from './components/DemoSwitcher';
 import { LoginModal } from './components/LoginModal';
 import { ToastContainer } from './components/ToastContainer';
+import { WaterRippleOverlay } from './components/WaterRippleOverlay';
 import { SchoolProvider } from './context/SchoolContext';
 import { AdminPanel } from './pages/AdminPanel';
 import { ClerkPanel } from './pages/ClerkPanel';
@@ -46,12 +47,16 @@ function SchoolApp() {
 
   return (
     <>
-      {route === 'public' && <PublicSite onOpenLogin={setLoginMode} onNavigate={navigate} />}
-      {route === 'sys-admin' && <AdminPanel onNavigate={navigate} />}
-      {route === 'principal-desk' && <PrincipalPanel onNavigate={navigate} />}
-      {route === 'office-clerk' && <ClerkPanel onNavigate={navigate} />}
-      {route === 'teacher' && <TeacherPanel onNavigate={navigate} />}
-      {route === 'student' && <StudentPanel onNavigate={navigate} />}
+      <div key={route} className="page-enter">
+        {route === 'public' && <PublicSite onOpenLogin={setLoginMode} onNavigate={navigate} />}
+        {route === 'sys-admin' && <AdminPanel onNavigate={navigate} />}
+        {route === 'principal-desk' && <PrincipalPanel onNavigate={navigate} />}
+        {route === 'office-clerk' && <ClerkPanel onNavigate={navigate} />}
+        {route === 'teacher' && <TeacherPanel onNavigate={navigate} />}
+        {route === 'student' && <StudentPanel onNavigate={navigate} />}
+      </div>
+
+      <WaterRippleOverlay isLightSurface={route !== 'public'} />
 
       <LoginModal
         mode={loginMode}

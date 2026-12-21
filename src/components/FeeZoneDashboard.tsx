@@ -19,11 +19,78 @@ interface FeeZoneDashboardProps {
   showWhatsAppLog?: boolean;
 }
 
+export const WhatsAppLogCard: React.FC = () => {
+  const { whatsappLogs, settings } = useSchool();
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-6">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h3 className="font-display text-xl font-semibold text-slate-900">
+            Verified WhatsApp Reminder Log
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Includes direct wa.me preview links per parent
+          </p>
+        </div>
+        <MessageSquare className="w-5 h-5 text-emerald-600" />
+      </div>
+
+      {whatsappLogs.length === 0 ? (
+        <div className="mt-4 py-8 px-4 text-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500">
+          No reminders dispatched yet. Click the{' '}
+          <strong className="text-red-700">Red Zone</strong> or{' '}
+          <strong className="text-amber-700">Yellow Zone</strong> card above to verify and send bulk reminders.
+        </div>
+      ) : (
+        <div className="mt-4 space-y-4">
+          {whatsappLogs.map((log) => (
+            <div
+              key={log.id}
+              className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-900">
+                  {log.zone === 'red' ? 'Red Zone' : 'Yellow Zone'} · {log.recipientCount}{' '}
+                  Recipients ({log.language})
+                </span>
+                <span className="font-mono text-slate-500">{log.sentAt}</span>
+              </div>
+              <p className="text-xs text-slate-700 whitespace-pre-line bg-white border border-slate-200 rounded-lg p-3">
+                {log.messagePreview}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {log.recipients.map((rec, i) => {
+                  const waText = encodeURIComponent(
+                    `Dear ${rec.parentName}, gentle reminder from ${settings.schoolName}: fee dues of ${formatINR(rec.dueAmount)} for ${rec.studentName} are pending. UPI: ${settings.upiId}`
+                  );
+                  return (
+                    <a
+                      key={i}
+                      href={`https://wa.me/91${rec.phone}?text=${waText}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50"
+                    >
+                      <span>{rec.studentName}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
   verifierLabel = 'Principal',
   showWhatsAppLog = true,
 }) => {
-  const { students, whatsappLogs, settings, logWhatsAppReminder, pushToast } = useSchool();
+  const { students, settings, logWhatsAppReminder, pushToast } = useSchool();
 
   const [activeZone, setActiveZone] = useState<FeeZone | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -172,17 +239,17 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
         <div className="h-3.5 w-full rounded-full overflow-hidden flex bg-slate-100">
           <div
             style={{ width: `${greenPct}%` }}
-            className="bg-emerald-600 transition-all duration-500"
+            className="bg-emerald-600 transition-all duration-700 ease-out"
             title={`Green Zone: ${greenPct}%`}
           />
           <div
             style={{ width: `${yellowPct}%` }}
-            className="bg-amber-500 transition-all duration-500"
+            className="bg-amber-500 transition-all duration-700 ease-out"
             title={`Yellow Zone: ${yellowPct}%`}
           />
           <div
             style={{ width: `${redPct}%` }}
-            className="bg-red-600 transition-all duration-500"
+            className="bg-red-600 transition-all duration-700 ease-out"
             title={`Red Zone: ${redPct}%`}
           />
         </div>
@@ -206,14 +273,14 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
       <div className="grid md:grid-cols-3 gap-5">
         <button
           onClick={() => openZoneModal('green')}
-          className="text-left bg-white hover:bg-emerald-50/40 border border-emerald-200 hover:border-emerald-400 rounded-2xl p-6 transition-all cursor-pointer shadow-sm hover:shadow-md flex flex-col justify-between"
+          className="group text-left bg-white hover:bg-emerald-50/40 border border-emerald-200 hover:border-emerald-400 rounded-2xl p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.99] cursor-pointer shadow-sm hover:shadow-xl flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-emerald-700">
                 Green Zone · Collected / Paid
               </span>
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 transition-transform duration-300 group-hover:scale-110" />
             </div>
             <p className="font-mono text-3xl font-semibold text-emerald-800 mt-3 tabular-nums">
               {formatINR(analytics.greenAmount)}
@@ -225,20 +292,20 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
               <Users className="w-3.5 h-3.5" />
               {analytics.greenStudents.length} Students
             </span>
-            <span>View Student List →</span>
+            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">View Student List →</span>
           </div>
         </button>
 
         <button
           onClick={() => openZoneModal('yellow')}
-          className="text-left bg-white hover:bg-amber-50/40 border border-amber-200 hover:border-amber-400 rounded-2xl p-6 transition-all cursor-pointer shadow-sm hover:shadow-md flex flex-col justify-between"
+          className="group text-left bg-white hover:bg-amber-50/40 border border-amber-200 hover:border-amber-400 rounded-2xl p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.99] cursor-pointer shadow-sm hover:shadow-xl flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-amber-800">
                 Yellow Zone · Delayed / Likely to Pay
               </span>
-              <Clock className="w-5 h-5 text-amber-600" />
+              <Clock className="w-5 h-5 text-amber-600 transition-transform duration-300 group-hover:scale-110" />
             </div>
             <p className="font-mono text-3xl font-semibold text-amber-800 mt-3 tabular-nums">
               {formatINR(analytics.yellowAmount)}
@@ -250,20 +317,20 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
               <Users className="w-3.5 h-3.5" />
               {analytics.yellowStudents.length} Students
             </span>
-            <span>Inspect & Remind →</span>
+            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">Inspect & Remind →</span>
           </div>
         </button>
 
         <button
           onClick={() => openZoneModal('red')}
-          className="text-left bg-white hover:bg-red-50/40 border border-red-200 hover:border-red-400 rounded-2xl p-6 transition-all cursor-pointer shadow-sm hover:shadow-md flex flex-col justify-between"
+          className="group text-left bg-white hover:bg-red-50/40 border border-red-200 hover:border-red-400 rounded-2xl p-6 transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.99] cursor-pointer shadow-sm hover:shadow-xl flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-red-700">
                 Red Zone · Critical (2–3+ Mo. Due)
               </span>
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <AlertTriangle className="w-5 h-5 text-red-600 transition-transform duration-300 group-hover:scale-110" />
             </div>
             <p className="font-mono text-3xl font-semibold text-red-800 mt-3 tabular-nums">
               {formatINR(analytics.redAmount)}
@@ -275,78 +342,17 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
               <Users className="w-3.5 h-3.5" />
               {analytics.redStudents.length} Students
             </span>
-            <span>Inspect & Remind →</span>
+            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">Inspect & Remind →</span>
           </div>
         </button>
       </div>
 
       {/* Optional standalone WhatsApp reminder log */}
-      {showWhatsAppLog && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-xl font-semibold text-slate-900">
-                Verified WhatsApp Reminder Log
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Includes direct wa.me preview links per parent
-              </p>
-            </div>
-            <MessageSquare className="w-5 h-5 text-emerald-600" />
-          </div>
-
-          {whatsappLogs.length === 0 ? (
-            <div className="mt-4 py-8 px-4 text-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500">
-              No reminders dispatched yet. Click the{' '}
-              <strong className="text-red-700">Red Zone</strong> or{' '}
-              <strong className="text-amber-700">Yellow Zone</strong> card above to verify and send bulk reminders.
-            </div>
-          ) : (
-            <div className="mt-4 space-y-4">
-              {whatsappLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-900">
-                      {log.zone === 'red' ? 'Red Zone' : 'Yellow Zone'} · {log.recipientCount}{' '}
-                      Recipients ({log.language})
-                    </span>
-                    <span className="font-mono text-slate-500">{log.sentAt}</span>
-                  </div>
-                  <p className="text-xs text-slate-700 whitespace-pre-line bg-white border border-slate-200 rounded-lg p-3">
-                    {log.messagePreview}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {log.recipients.map((rec, i) => {
-                      const waText = encodeURIComponent(
-                        `Dear ${rec.parentName}, gentle reminder from ${settings.schoolName}: fee dues of ${formatINR(rec.dueAmount)} for ${rec.studentName} are pending. UPI: ${settings.upiId}`
-                      );
-                      return (
-                        <a
-                          key={i}
-                          href={`https://wa.me/91${rec.phone}?text=${waText}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50"
-                        >
-                          <span>{rec.studentName}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {showWhatsAppLog && <WhatsAppLogCard />}
 
       {/* ZONE DRILL-DOWN MODAL */}
       {activeZone && (
-        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[#041E17]/75 backdrop-blur-sm p-3 sm:p-6">
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[#041E17]/75 backdrop-blur-sm p-3 sm:p-6 animate-backdrop-in">
           <div className="animate-modal-in w-full max-w-5xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
             <div
               className={`px-6 py-4 text-white flex items-center justify-between ${
@@ -504,7 +510,7 @@ export const FeeZoneDashboard: React.FC<FeeZoneDashboardProps> = ({
 
       {/* AUTHORIZATION VERIFICATION POPUP */}
       {verifyOpen && activeZone && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4 animate-backdrop-in">
           <div className="animate-modal-in w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-[#062C22] text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">

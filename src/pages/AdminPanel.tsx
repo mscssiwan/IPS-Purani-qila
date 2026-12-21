@@ -70,7 +70,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
   const [userRole, setUserRole] = useState<UserRole>('teacher');
   const [userDept, setUserDept] = useState('');
   const [userPhone, setUserPhone] = useState('');
-  const [userEmail, setUserEmail] = useState('');
 
   const handleSaveWebsite = (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,7 +139,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
       role: userRole,
       departmentOrClass: userDept.trim() || 'Assigned Department',
       phone: userPhone.trim() || '9835000000',
-      email: userEmail.trim() || `${userLoginId.toLowerCase()}@ipssiwan.edu.in`,
+      email: `${userLoginId.toLowerCase()}@ipssiwan.edu.in`,
       password: '••••••••',
       status: 'Active',
     });
@@ -148,7 +147,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
     setUserLoginId('');
     setUserDept('');
     setUserPhone('');
-    setUserEmail('');
     pushToast({
       type: 'success',
       title: 'Login ID created',
@@ -197,9 +195,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${
                   tab === item.id
-                    ? 'bg-[#062C22] text-white'
+                    ? 'bg-[#062C22] text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -210,6 +208,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
           })}
         </div>
 
+        <div key={tab} className="tab-panel-enter">
         {/* TAB 0: 3-ZONE MONEY & FEE MANAGEMENT */}
         {tab === 'fees' && <FeeZoneDashboard verifierLabel="System Admin" showWhatsAppLog />}
 
@@ -691,6 +690,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
             </div>
           </div>
         )}
+        </div>
       </main>
     </div>
   );

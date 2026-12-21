@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   INITIAL_CLASS_NOTICES,
   INITIAL_DISCLOSURE_DOCS,
@@ -111,10 +111,8 @@ interface SchoolContextValue {
   // Admin mutations
   updateSettings: (patch: Partial<SchoolSettings>) => void;
   addDisclosureDoc: (doc: Omit<DisclosureDoc, 'id'>) => void;
-  updateDisclosureDoc: (id: string, patch: Partial<DisclosureDoc>) => void;
   deleteDisclosureDoc: (id: string) => void;
   addUser: (user: Omit<ManagedUser, 'id' | 'lastLogin'>) => void;
-  updateUser: (id: string, patch: Partial<ManagedUser>) => void;
   toggleUserBlock: (id: string) => void;
   resetUserPassword: (id: string) => void;
   deleteUser: (id: string) => void;
@@ -151,8 +149,13 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [activeStudentId, setActiveStudentId] = useState<string>('stu-1'); // Aarav Sharma by default
   const [activeTeacherName, setActiveTeacherName] = useState<string>('Mrs. Priya Nair');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -199,13 +202,6 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   }, []);
 
-  const updateDisclosureDoc = useCallback((id: string, patch: Partial<DisclosureDoc>) => {
-    setState((prev) => ({
-      ...prev,
-      disclosureDocs: prev.disclosureDocs.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-    }));
-  }, []);
-
   const deleteDisclosureDoc = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
@@ -220,13 +216,6 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         { ...user, id: `usr-${Date.now()}`, lastLogin: 'Never signed in' },
         ...prev.users,
       ],
-    }));
-  }, []);
-
-  const updateUser = useCallback((id: string, patch: Partial<ManagedUser>) => {
-    setState((prev) => ({
-      ...prev,
-      users: prev.users.map((u) => (u.id === id ? { ...u, ...patch } : u)),
     }));
   }, []);
 
@@ -513,10 +502,8 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         dismissToast,
         updateSettings,
         addDisclosureDoc,
-        updateDisclosureDoc,
         deleteDisclosureDoc,
         addUser,
-        updateUser,
         toggleUserBlock,
         resetUserPassword,
         deleteUser,

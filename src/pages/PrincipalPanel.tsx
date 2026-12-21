@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { ArrowLeft, ExternalLink, Landmark, MessageSquare } from 'lucide-react';
-import { FeeZoneDashboard } from '../components/FeeZoneDashboard';
+import { ArrowLeft, Landmark } from 'lucide-react';
+import { FeeZoneDashboard, WhatsAppLogCard } from '../components/FeeZoneDashboard';
 import { formatINR, useSchool } from '../context/SchoolContext';
 import { AppRoute } from '../types';
 
@@ -9,7 +9,7 @@ interface PrincipalPanelProps {
 }
 
 export const PrincipalPanel: React.FC<PrincipalPanelProps> = ({ onNavigate }) => {
-  const { students, teacherActivity, whatsappLogs, settings } = useSchool();
+  const { students, teacherActivity, whatsappLogs } = useSchool();
 
   const analytics = useMemo(() => {
     const totalExpected = students.reduce((sum, s) => sum + s.monthlyFee, 0);
@@ -118,65 +118,8 @@ export const PrincipalPanel: React.FC<PrincipalPanelProps> = ({ onNavigate }) =>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-xl font-semibold text-slate-900">
-                  Verified WhatsApp Reminder Log
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Includes direct wa.me preview links per parent
-                </p>
-              </div>
-              <MessageSquare className="w-5 h-5 text-emerald-600" />
-            </div>
-
-            {whatsappLogs.length === 0 ? (
-              <div className="mt-6 py-10 px-4 text-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500">
-                No reminders dispatched yet. Click the{' '}
-                <strong className="text-red-700">Red Zone</strong> or{' '}
-                <strong className="text-amber-700">Yellow Zone</strong> card above to verify and send bulk reminders.
-              </div>
-            ) : (
-              <div className="mt-4 space-y-4">
-                {whatsappLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-slate-900">
-                        {log.zone === 'red' ? 'Red Zone' : 'Yellow Zone'} · {log.recipientCount}{' '}
-                        Recipients ({log.language})
-                      </span>
-                      <span className="font-mono text-slate-500">{log.sentAt}</span>
-                    </div>
-                    <p className="text-xs text-slate-700 whitespace-pre-line bg-white border border-slate-200 rounded-lg p-3">
-                      {log.messagePreview}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {log.recipients.map((rec, i) => {
-                        const waText = encodeURIComponent(
-                          `Dear ${rec.parentName}, gentle reminder from ${settings.schoolName}: fee dues of ${formatINR(rec.dueAmount)} for ${rec.studentName} are pending. UPI: ${settings.upiId}`
-                        );
-                        return (
-                          <a
-                            key={i}
-                            href={`https://wa.me/91${rec.phone}?text=${waText}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50"
-                          >
-                            <span>{rec.studentName}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="lg:col-span-7">
+            <WhatsAppLogCard />
           </div>
         </section>
       </main>

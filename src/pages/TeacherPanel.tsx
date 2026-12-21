@@ -176,9 +176,9 @@ export const TeacherPanel: React.FC<TeacherPanelProps> = ({ onNavigate }) => {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                   tab === item.id
-                    ? 'bg-[#062C22] text-white'
+                    ? 'bg-[#062C22] text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -189,6 +189,7 @@ export const TeacherPanel: React.FC<TeacherPanelProps> = ({ onNavigate }) => {
           })}
         </div>
 
+        <div key={tab} className="tab-panel-enter">
         {/* 1. ONLINE ATTENDANCE */}
         {tab === 'attendance' && (
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
@@ -235,7 +236,7 @@ export const TeacherPanel: React.FC<TeacherPanelProps> = ({ onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => setAttendanceMap((prev) => ({ ...prev, [stu.id]: true }))}
-                        className={`px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.96] cursor-pointer ${
                           isPresent
                             ? 'bg-emerald-600 text-white'
                             : 'bg-white text-slate-600 hover:bg-slate-100'
@@ -246,7 +247,7 @@ export const TeacherPanel: React.FC<TeacherPanelProps> = ({ onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => setAttendanceMap((prev) => ({ ...prev, [stu.id]: false }))}
-                        className={`px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.96] cursor-pointer ${
                           !isPresent
                             ? 'bg-red-600 text-white'
                             : 'bg-white text-slate-600 hover:bg-slate-100'
@@ -486,6 +487,7 @@ export const TeacherPanel: React.FC<TeacherPanelProps> = ({ onNavigate }) => {
             </button>
           </form>
         )}
+        </div>
       </main>
     </div>
   );

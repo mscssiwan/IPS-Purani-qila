@@ -75,7 +75,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ mode, onClose, onNavigat
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#041E17]/75 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#041E17]/75 backdrop-blur-sm p-4 animate-backdrop-in">
       <div className="animate-modal-in w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
         <div className="bg-[#062C22] px-6 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -123,7 +123,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ mode, onClose, onNavigat
                         : 'Viewing updated account status'
                     )
                   }
-                  className="w-full text-left px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                  className="w-full text-left px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] hover:shadow-sm cursor-pointer flex items-center justify-between gap-2"
                 >
                   <div>
                     <div className="text-sm font-semibold text-slate-900">
@@ -150,7 +150,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ mode, onClose, onNavigat
                         : 'Fee overdue — Standard Restricted ID Card'
                     )
                   }
-                  className="w-full text-left px-4 py-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-50 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                  className="w-full text-left px-4 py-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-50 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] hover:shadow-sm cursor-pointer flex items-center justify-between gap-2"
                 >
                   <div>
                     <div className="text-sm font-semibold text-slate-900">
@@ -215,7 +215,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ mode, onClose, onNavigat
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-[#062C22] hover:bg-[#0A4032] text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 bg-[#062C22] hover:bg-[#0A4032] text-white text-sm font-semibold rounded-lg transition-all duration-200 active:scale-[0.98] btn-gold-shimmer cursor-pointer"
             >
               Sign in to {mode === 'student' ? 'Student Portal' : 'Teacher Portal'}
             </button>

@@ -196,9 +196,9 @@ export const ClerkPanel: React.FC<ClerkPanelProps> = ({ onNavigate }) => {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                   tab === item.id
-                    ? 'bg-[#062C22] text-white'
+                    ? 'bg-[#062C22] text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
@@ -209,6 +209,7 @@ export const ClerkPanel: React.FC<ClerkPanelProps> = ({ onNavigate }) => {
           })}
         </div>
 
+        <div key={tab} className="tab-panel-enter">
         {/* 1. NOTICE BOARD */}
         {tab === 'notices' && (
           <div className="grid lg:grid-cols-12 gap-6 items-start">
@@ -529,13 +530,13 @@ export const ClerkPanel: React.FC<ClerkPanelProps> = ({ onNavigate }) => {
               {gallery.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col"
+                  className="group bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col card-lift"
                 >
                   <div className="aspect-[16/10] overflow-hidden">
                     <SafeImage
                       src={item.url}
                       alt={item.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
@@ -577,6 +578,7 @@ export const ClerkPanel: React.FC<ClerkPanelProps> = ({ onNavigate }) => {
             </div>
           </div>
         )}
+        </div>
       </main>
     </div>
   );

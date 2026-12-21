@@ -136,6 +136,7 @@ export const StudentPanel: React.FC<StudentPanelProps> = ({ onNavigate }) => {
         <section className="grid lg:grid-cols-12 gap-6 items-stretch">
           {/* DYNAMIC FEE-BASED DIGITAL STUDENT ID CARD */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+            <div key={`${student.id}-${isPremium}`} className="tab-panel-enter flex-1 flex flex-col">
             {isPremium ? (
               /* PREMIUM ACTIVE TIER — Modern Islamic Emerald & Antique Gold Card with Shine Sweep */
               <div className="relative rounded-2xl p-[2px] bg-gradient-to-br from-[#F3D785] via-[#D4AF37] to-[#0F766E] shadow-xl overflow-hidden flex-1 flex">
@@ -257,6 +258,7 @@ export const StudentPanel: React.FC<StudentPanelProps> = ({ onNavigate }) => {
                 </div>
               </div>
             )}
+            </div>
           </div>
 
           {/* PROFILE OVERVIEW GRID */}
@@ -389,7 +391,7 @@ export const StudentPanel: React.FC<StudentPanelProps> = ({ onNavigate }) => {
                       <div className="h-2 bg-slate-100 rounded-full overflow-hidden mt-1.5">
                         <div
                           style={{ width: `${pct}%` }}
-                          className="h-full bg-[#0F5A46] rounded-full"
+                          className="h-full bg-[#0F5A46] rounded-full transition-all duration-700 ease-out"
                         />
                       </div>
                       <p className="text-[11px] text-slate-500 mt-1">{syl.currentUnit}</p>
@@ -523,7 +525,7 @@ export const StudentPanel: React.FC<StudentPanelProps> = ({ onNavigate }) => {
 
       {/* SCHOOL UPI QR PAYMENT MODAL */}
       {payModalOpen && (
-        <div className="fixed inset-0 z-[105] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[105] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4 animate-backdrop-in">
           <div className="animate-modal-in w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-[#062C22] text-white px-6 py-4 flex items-center justify-between">
               <div>

@@ -19,9 +19,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0B192C] via-[#132945] to-[#1E3A5F] text-white/75 p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#041E17] via-[#062C22] to-[#0F5A46] text-white/75 p-4 text-center ${className}`}
       >
-        <ImageIcon className="w-8 h-8 mb-2 text-[#E2BE6A]/80" />
+        <ImageIcon className="w-8 h-8 mb-2 text-[#EAD282]/80" />
         <span className="text-xs font-medium tracking-wide">{fallbackTitle || alt}</span>
       </div>
     );
@@ -31,6 +31,8 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

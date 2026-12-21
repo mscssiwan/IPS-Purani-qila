@@ -20,7 +20,7 @@ export const RealisticWavingFlag: React.FC<RealisticWavingFlagProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const viewW = 320;
     const viewH = 225;
     canvas.width = viewW * dpr;
@@ -128,7 +128,7 @@ export const RealisticWavingFlag: React.FC<RealisticWavingFlagProps> = ({
       octx.fill();
     }
 
-    const slices = 110;
+    const slices = 44;
     const sliceW = flagW / slices;
     const offSliceW = offW / slices;
 
@@ -137,15 +137,13 @@ export const RealisticWavingFlag: React.FC<RealisticWavingFlagProps> = ({
     const startTime = performance.now();
 
     const drawFrame = (now: number) => {
+      if (document.hidden) {
+        raf = 0;
+        return;
+      }
       const t = prefersReduced ? 0.6 : (now - startTime) * 0.0028;
 
       ctx.clearRect(0, 0, viewW, viewH);
-
-      // Soft ambient drop shadow behind the flag cloth
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 8;
 
       // Render waving vertical cloth slices
       for (let i = 0; i < slices; i += 1) {
@@ -190,7 +188,6 @@ export const RealisticWavingFlag: React.FC<RealisticWavingFlagProps> = ({
         }
         ctx.fillRect(dx, drawY, sliceW + 0.85, drawH);
       }
-      ctx.restore();
 
       // Brushed antique brass flagpole (drawn crisp over hoist seam)
       const poleGrad = ctx.createLinearGradient(poleX - 3, 0, poleX + 4, 0);
@@ -216,14 +213,24 @@ export const RealisticWavingFlag: React.FC<RealisticWavingFlagProps> = ({
       }
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !prefersReduced && !raf) {
+        raf = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
     raf = requestAnimationFrame(drawFrame);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`w-[170px] sm:w-[235px] lg:w-[295px] h-auto select-none pointer-events-none ${className}`}
+      className={`w-[170px] sm:w-[235px] lg:w-[295px] h-auto select-none pointer-events-none drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)] ${className}`}
       aria-label="Waving Indian National Flag"
       role="img"
     />

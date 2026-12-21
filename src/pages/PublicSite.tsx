@@ -46,6 +46,19 @@ const NAV_ITEMS = [
   { label: 'Contact Us', href: '#contact' },
 ];
 
+const PANEL_LINKS: Array<{
+  route: AppRoute;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  fullWidthMobile?: boolean;
+}> = [
+  { route: 'sys-admin', label: 'Admin Panel', icon: Shield },
+  { route: 'principal-desk', label: 'Principal Panel', icon: Landmark },
+  { route: 'office-clerk', label: 'Clerk Panel', icon: ClipboardList },
+  { route: 'teacher', label: 'Teacher Panel', icon: BookOpen },
+  { route: 'student', label: 'Student Panel', icon: GraduationCap, fullWidthMobile: true },
+];
+
 function useCounter(target: number, active: boolean, duration = 1300) {
   const [val, setVal] = useState(0);
   useEffect(() => {
@@ -85,6 +98,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const statsRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const studentCount = useCounter(1480, statsVisible);
   const facultyCount = useCounter(48, statsVisible);
@@ -92,7 +106,25 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
   const campusCount = useCounter(28, statsVisible); // 28 years of legacy
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const isScrolled = y > 40;
+        setScrolled((prev) => (prev === isScrolled ? prev : isScrolled));
+        if (progressBarRef.current) {
+          const maxScroll = Math.max(
+            document.documentElement.scrollHeight - window.innerHeight,
+            1
+          );
+          const ratio = Math.min(1, Math.max(0, y / maxScroll));
+          progressBarRef.current.style.transform = `scaleX(${ratio})`;
+        }
+        ticking = false;
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -125,7 +157,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     reveals.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
@@ -188,7 +220,6 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
       meta: '3 Dedicated Labs · Safety Certified',
       image: CAMPUS_ASSETS.scienceLab,
       icon: FlaskConical,
-      floatClass: 'animate-float-slow',
     },
     {
       title: 'Central Reference Library',
@@ -196,7 +227,6 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
       meta: '14,500+ Volumes · Silent Study Wing',
       image: CAMPUS_ASSETS.schoolLibrary,
       icon: Library,
-      floatClass: 'animate-float-delayed',
     },
     {
       title: 'Smart Interactive Classrooms',
@@ -204,7 +234,6 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
       meta: '36 Digital Rooms · Fiber Connected',
       image: CAMPUS_ASSETS.smartClassroom,
       icon: MonitorPlay,
-      floatClass: 'animate-float-slow',
     },
     {
       title: 'Sports & Athletic Complex',
@@ -212,7 +241,6 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
       meta: '6.5 Acre Grounds · Inter-House League',
       image: CAMPUS_ASSETS.sportsComplex,
       icon: Trophy,
-      floatClass: 'animate-float-delayed',
     },
   ];
 
@@ -267,11 +295,19 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
         }}
         aria-hidden="true"
       />
-      {/* Subtle modern Islamic 8-point geometric lattice overlay */}
+      {/* Subtle static modern Islamic 8-point geometric lattice overlay */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none islamic-pattern-overlay opacity-75"
+        className="fixed inset-0 z-0 pointer-events-none islamic-pattern-overlay opacity-70"
         aria-hidden="true"
       />
+      {/* LIVE SCROLL PROGRESS BAR (updated via ref, zero re-renders) */}
+      <div className="fixed top-0 left-0 right-0 z-[70] h-[2.5px] bg-transparent pointer-events-none">
+        <div
+          ref={progressBarRef}
+          className="h-full origin-left bg-gradient-to-r from-[#D4AF37] via-[#F7E39F] to-[#D4AF37]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
       {/* FIXED WAVING INDIAN NATIONAL FLAG (TIRANGA) — Transparent cloth wave pinned in upper-right hero */}
       <div
         className="fixed top-[146px] right-2 sm:top-[152px] sm:right-5 lg:top-[156px] lg:right-8 z-0 pointer-events-none"
@@ -302,26 +338,13 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
             </span>
           </a>
 
-          {/* Navigation Links (Desktop) */}
-          <nav className="hidden xl:flex items-center gap-4 text-[13px] font-medium text-slate-100">
+          {/* Navigation Links (single responsive nav) */}
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-4 text-xs xl:text-[13px] font-medium text-slate-100">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-[#EAD282] transition-colors whitespace-nowrap shrink-0 py-1"
-              >
-                {item.label === 'Mandatory Disclosure' ? 'Disclosure' : item.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Compact Nav for medium/lg screens */}
-          <nav className="hidden lg:flex xl:hidden items-center gap-3 text-xs font-medium text-slate-100">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="hover:text-[#EAD282] transition-colors whitespace-nowrap shrink-0 py-1"
+                className="nav-underline hover:text-[#EAD282] transition-colors whitespace-nowrap shrink-0 py-1"
               >
                 {item.label === 'Mandatory Disclosure' ? 'Disclosure' : item.label}
               </a>
@@ -332,14 +355,14 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => onOpenLogin('student')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#D4AF37] hover:bg-[#EAD282] text-[#041E17] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#D4AF37] hover:bg-[#EAD282] text-[#041E17] btn-gold-shimmer whitespace-nowrap shrink-0 cursor-pointer"
             >
               <GraduationCap className="w-3.5 h-3.5" />
               Student Login
             </button>
             <button
               onClick={() => onOpenLogin('teacher')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#EAD282]/40 hover:border-[#EAD282] hover:text-[#EAD282] text-white bg-white/5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#EAD282]/40 hover:border-[#EAD282] hover:text-[#EAD282] text-white bg-white/5 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               Teacher Login
@@ -362,48 +385,23 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
               All Panels:
             </span>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                onClick={() => onNavigate('sys-admin')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Shield className="w-3 h-3" />
-                Admin Panel
-              </button>
-              <button
-                onClick={() => onNavigate('principal-desk')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Landmark className="w-3 h-3" />
-                Principal Panel
-              </button>
-              <button
-                onClick={() => onNavigate('office-clerk')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <ClipboardList className="w-3 h-3" />
-                Clerk Panel
-              </button>
-              <button
-                onClick={() => onNavigate('teacher')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <BookOpen className="w-3 h-3" />
-                Teacher Panel
-              </button>
-              <button
-                onClick={() => onNavigate('student')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <GraduationCap className="w-3 h-3" />
-                Student Panel
-              </button>
+              {PANEL_LINKS.map(({ route, label, icon: Icon }) => (
+                <button
+                  key={route}
+                  onClick={() => onNavigate(route)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white/5 hover:bg-[#D4AF37] hover:text-[#041E17] text-slate-100 border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Icon className="w-3 h-3" />
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#041E17]/98 backdrop-blur-md border-t border-white/10 px-4 py-4 space-y-3">
+          <div className="lg:hidden drawer-enter bg-[#041E17]/98 backdrop-blur-md border-t border-white/10 px-4 py-4 space-y-3">
             <div className="grid grid-cols-2 gap-1.5">
               {NAV_ITEMS.map((item) => (
                 <a
@@ -419,56 +417,19 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
             <div className="pt-3 border-t border-white/10">
               <p className="text-[11px] font-medium text-[#EAD282] mb-2">Explore All Panels</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate('sys-admin');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg"
-                >
-                  <Shield className="w-3.5 h-3.5 text-[#EAD282]" />
-                  Admin Panel
-                </button>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate('principal-desk');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg"
-                >
-                  <Landmark className="w-3.5 h-3.5 text-[#EAD282]" />
-                  Principal Panel
-                </button>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate('office-clerk');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg"
-                >
-                  <ClipboardList className="w-3.5 h-3.5 text-[#EAD282]" />
-                  Clerk Panel
-                </button>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate('teacher');
-                  }}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-[#EAD282]" />
-                  Teacher Panel
-                </button>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate('student');
-                  }}
-                  className="col-span-2 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg"
-                >
-                  <GraduationCap className="w-3.5 h-3.5 text-[#EAD282]" />
-                  Student Panel
-                </button>
+                {PANEL_LINKS.map(({ route, label, icon: Icon, fullWidthMobile }) => (
+                  <button
+                    key={route}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate(route);
+                    }}
+                    className={`${fullWidthMobile ? 'col-span-2 justify-center ' : ''}flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-100 bg-white/5 hover:bg-white/10 rounded-lg`}
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#EAD282]" />
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
@@ -520,8 +481,8 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
           </div>
         </div>
 
-        {/* HERO SECTION — Open breathing room so founder's face shines right behind */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28 min-h-[78vh] flex flex-col justify-between">
+        {/* HERO SECTION */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-16 lg:pt-24 lg:pb-24 min-h-[78vh] flex flex-col justify-between">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-medium text-[#EAD282] tracking-wide mb-3">
               CBSE Affiliated Senior Secondary School · Affiliation No. {settings.affiliationNo}
@@ -536,14 +497,14 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#disclosure"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D4AF37] hover:bg-[#EAD282] text-[#041E17] text-sm font-semibold transition-colors whitespace-nowrap"
+                className="btn-gold-shimmer inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D4AF37] hover:bg-[#EAD282] text-[#041E17] text-sm font-semibold whitespace-nowrap"
               >
                 <ShieldCheck className="w-4 h-4" />
                 Mandatory Public Disclosure
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/30 bg-[#062C22]/50 hover:bg-[#062C22]/80 text-white text-sm font-semibold backdrop-blur-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/30 bg-[#062C22]/50 hover:bg-[#062C22]/85 hover:border-[#EAD282]/70 text-white text-sm font-semibold backdrop-blur-sm transition-all active:scale-95 whitespace-nowrap"
               >
                 Admission Enquiry
               </a>
@@ -605,12 +566,12 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
 
         {/* ABOUT US — Glass panel letting founder background breathe around margins */}
         <section id="about" data-reveal className="reveal-hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 scroll-mt-20">
-          <div className="bg-[#062C22]/80 backdrop-blur-md border border-white/15 rounded-2xl overflow-hidden grid lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-6 relative min-h-[280px]">
+          <div className="bg-[#062C22]/80 backdrop-blur-md border border-white/15 rounded-2xl overflow-hidden grid lg:grid-cols-12 items-stretch card-lift">
+            <div className="lg:col-span-6 relative min-h-[280px] overflow-hidden group">
               <SafeImage
                 src={CAMPUS_ASSETS.campusBuilding}
                 alt="Indian Public School, Purani Qila, Siwan campus building"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#041E17]/70 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-xs text-white/90">
@@ -662,7 +623,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
             {academicTracks.map((track) => (
               <div
                 key={track.number}
-                className="bg-[#062C22]/80 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-7 hover:border-[#D4AF37]/50 transition-colors"
+                className="card-lift bg-[#062C22]/80 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-7"
               >
                 <span className="font-mono text-xs text-[#EAD282]">{track.number}.</span>
                 <h3 className="font-display text-xl sm:text-2xl font-semibold text-white mt-2">
@@ -694,13 +655,13 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
               return (
                 <div
                   key={fac.title}
-                  className={`${fac.floatClass} bg-[#062C22]/82 backdrop-blur-md border border-white/15 rounded-2xl overflow-hidden flex flex-col`}
+                  className="card-lift group bg-[#062C22]/82 backdrop-blur-md border border-white/15 rounded-2xl overflow-hidden flex flex-col"
                 >
                   <div className="aspect-[4/3] overflow-hidden relative">
                     <SafeImage
                       src={fac.image}
                       alt={fac.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                     />
                   </div>
                   <div className="p-5 flex-1 flex flex-col">
@@ -764,10 +725,13 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
                   key={gallery[safeSlide].id}
                   src={gallery[safeSlide].url}
                   alt={gallery[safeSlide].title}
-                  className="w-full h-full object-cover transition-opacity duration-500"
+                  className="w-full h-full object-cover ken-burns-active"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#041E17]/90 via-[#041E17]/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div
+                  key={`cap-${gallery[safeSlide].id}`}
+                  className="tab-panel-enter absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+                >
                   <div className="max-w-2xl">
                     <p className="text-xs font-medium text-[#EAD282]">
                       {gallery[safeSlide].category} · {gallery[safeSlide].dateAdded}
@@ -783,6 +747,14 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
                     {String(safeSlide + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
                   </div>
                 </div>
+                {autoPlay && (
+                  <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/15 overflow-hidden">
+                    <div
+                      key={`prog-${gallery[safeSlide].id}`}
+                      className="h-full bg-gradient-to-r from-[#D4AF37] to-[#EAD282] slide-progress-anim"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Thumbnail strip */}
@@ -845,9 +817,9 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
                 </div>
               </div>
 
-              <div className="divide-y divide-white/10">
+              <div key={noticeFilter} className="divide-y divide-white/10 tab-panel-enter">
                 {filteredNotices.map((notice) => (
-                  <article key={notice.id} className="py-4 first:pt-0 last:pb-0">
+                  <article key={notice.id} className="py-4 first:pt-0 last:pb-0 transition-transform duration-200 hover:translate-x-1">
                     <div className="flex items-center justify-between gap-3 text-xs text-slate-300">
                       <span>
                         {notice.category} · {notice.date}
@@ -1138,7 +1110,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ onOpenLogin, onNavigate 
 
       {/* MANDATORY DISCLOSURE PDF PREVIEW MODAL */}
       {previewDoc && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4">
+        <div className="animate-backdrop-in fixed inset-0 z-[100] flex items-center justify-center bg-[#041E17]/80 backdrop-blur-sm p-4">
           <div className="animate-modal-in w-full max-w-2xl bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
             <div className="bg-[#062C22] text-white px-6 py-4 flex items-center justify-between">
               <div>
